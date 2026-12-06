@@ -1,0 +1,28 @@
+# Python Environment
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+
+# Raw Datasets & NMR files
+/data/
+*.jdx
+*.csv
+*.fid
+
+# PyTorch & Exported Models
+/models/
+*.pt
+*.pth
+*.onnx
+
+# OpenVINO Intermediate Representations
+*.xml
+*.bin
+*.mapping
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
