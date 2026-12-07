@@ -16,6 +16,7 @@ venv/
 *.pt
 *.pth
 *.onnx
+*.onnx.data
 
 # OpenVINO Intermediate Representations
 *.xml

@@ -5,8 +5,9 @@ scikit-learn
 pandas
 onnx
 
-# NMR Data Parsing
+# NMR Data Parsing & Visualization
 scipy
+matplotlib
 
 # Intel NCS2 VPU Runtime (Requires Python 3.8 - 3.10)
 openvino-dev==2022.3.1

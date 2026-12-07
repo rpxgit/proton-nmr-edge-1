@@ -9,7 +9,7 @@ def export_to_openvino():
     model.load_state_dict(torch.load("nmr_model_weights.pth", map_location="cpu"))
     model.eval()
 
-    # 2. Export to ONNX
+    # 2. Export to ONNX (Strictly static shapes)
     print("Exporting to ONNX format...")
     dummy_input = torch.randn(1, 1, 4096)
     onnx_path = "nmr_model.onnx"
@@ -20,8 +20,8 @@ def export_to_openvino():
         onnx_path, 
         export_params=True,
         input_names=['input'], 
-        output_names=['output'],
-        dynamic_axes={'input': {0: 'batch_size'}, 'output': {0: 'batch_size'}}
+        output_names=['output']
+        # dynamic_axes removed to prevent OpenVINO Reshape graph collapse
     )
     print(f"ONNX model saved to {onnx_path}")
 
@@ -31,6 +31,7 @@ def export_to_openvino():
         "mo",
         "--input_model", onnx_path,
         "--data_type", "FP16",
+        "--input_shape", "[1,1,4096]", # Hardcode the input shape for the VPU compiler
         "--output_dir", ".",
         "--model_name", "nmr_vpu_model"
     ]

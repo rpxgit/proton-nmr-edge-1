@@ -19,3 +19,15 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+---
+
+Data Attribution & Usage Disclosure
+
+The 1H-NMR spectral training and evaluation data used with this project is
+sourced from the Human Metabolome Database (HMDB, https://hmdb.ca). While the
+source code in this repository is licensed under the MIT License above, all
+HMDB datasets remain subject to HMDB's specific open-access usage terms,
+citation requirements, and licensing restrictions. Users are responsible for
+complying with HMDB's terms of use when downloading, processing, or
+redistributing HMDB data.
