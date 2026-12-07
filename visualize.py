@@ -13,7 +13,10 @@ def plot_first_spectrum(
     """Plot the first processed 1D 1H-NMR spectrum tensor in a low-stimulation dark grayscale theme."""
     data = torch.load(pt_file, map_location="cpu")
     spectrum = data["tensors"][0].squeeze().float().numpy()
-    label = int(data["labels"][0].item())
+    groups = data.get("groups", ["Alcohol", "Ketone", "Aromatic", "Amine", "Ether"])
+    label_vec = data["labels"][0].numpy()
+    active_groups = [name for name, flag in zip(groups, label_vec) if flag >= 0.5]
+    groups_str = ", ".join(active_groups) if active_groups else "None"
 
     ppm_axis = np.linspace(0.0, ppm_max, spectrum.shape[0])
 
@@ -32,7 +35,7 @@ def plot_first_spectrum(
     ax.fill_between(ppm_axis, spectrum, spectrum.min(), color=line_col, alpha=0.07)
 
     ax.set_title(
-        f"Processed 1H-NMR 1D Spectrum Tensor (Sample 0 | Class Label: {label} | {spectrum.shape[0]} pts)",
+        f"Processed 1H-NMR 1D Spectrum Tensor (Sample 0 | Groups: {groups_str} | {spectrum.shape[0]} pts)",
         color=fg_text,
         fontsize=11,
         pad=10,

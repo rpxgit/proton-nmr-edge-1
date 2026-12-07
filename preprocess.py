@@ -46,11 +46,19 @@ def preprocess_dataset(data_dir="data", output_file="processed_nmr.pt", sequence
             tree = ET.parse(filepath)
             root = tree.getroot()
 
-            for peak in root.iter('nmr-peak'):
-                c_shift_elem = peak.find('c-shift')
+            peaks = list(root.iter('nmr-one-d-peak')) or list(root.iter('nmr-peak'))
+            for peak in peaks:
+                c_shift_elem = peak.find('chemical-shift')
+                if c_shift_elem is None:
+                    c_shift_elem = peak.find('c-shift')
                 intensity_elem = peak.find('intensity')
 
-                if c_shift_elem is not None and intensity_elem is not None:
+                if (
+                    c_shift_elem is not None
+                    and c_shift_elem.text
+                    and intensity_elem is not None
+                    and intensity_elem.text
+                ):
                     try:
                         c_shift = float(c_shift_elem.text)
                         intensity = float(intensity_elem.text)
