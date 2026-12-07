@@ -5,7 +5,7 @@ from model import NMRClassifier1D
 def export_to_openvino():
     # 1. Load the trained PyTorch model
     print("Loading PyTorch model...")
-    model = NMRClassifier1D(num_classes=2)
+    model = NMRClassifier1D(num_classes=5)
     model.load_state_dict(torch.load("nmr_model_weights.pth", map_location="cpu"))
     model.eval()
 
