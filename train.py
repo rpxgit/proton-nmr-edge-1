@@ -5,17 +5,17 @@ from torch.utils.data import DataLoader
 from dataset import NMRSpectraDataset
 from model import NMRClassifier1D
 
-def train_model(data_dir="data", epochs=10, batch_size=16, learning_rate=0.001):
+def train_model(epochs=10, batch_size=16, learning_rate=0.001):
     # Setup Device
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     print(f"Training on: {device}")
 
-    # Load Dataset
-    print(f"Scanning {data_dir} for .jdx files...")
-    dataset = NMRSpectraDataset(data_dir=data_dir, sequence_length=4096)
+    # Load Dataset directly from the preprocessed .pt file
+    print("Loading pre-processed dataset from memory...")
+    dataset = NMRSpectraDataset(pt_file="processed_nmr.pt")
     
     if len(dataset) == 0:
-        print("Error: No .jdx files found in the data directory.")
+        print("Error: No data found in processed_nmr.pt.")
         return
 
     dataloader = DataLoader(dataset, batch_size=batch_size, shuffle=True)
