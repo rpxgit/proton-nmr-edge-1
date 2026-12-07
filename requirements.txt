@@ -6,8 +6,7 @@ pandas
 onnx
 
 # NMR Data Parsing
-nmrglue
-jcamp
+scipy
 
 # Intel NCS2 VPU Runtime (Requires Python 3.8 - 3.10)
 openvino-dev==2022.3.1
