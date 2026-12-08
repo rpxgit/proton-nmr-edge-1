@@ -3,7 +3,7 @@ import torch
 import numpy as np
 from openvino.runtime import Core
 
-TARGET_GROUPS = ["Alcohol", "Ketone", "Aromatic", "Amine", "Ether"]
+TARGET_GROUPS = ["Alkyl", "Allylic/Carbonyl", "Oxygenated", "Vinylic", "Aromatic", "Acidic"]
 
 
 def run_edge_inference():

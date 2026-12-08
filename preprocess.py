@@ -6,26 +6,7 @@ import numpy as np
 import xml.etree.ElementTree as ET
 from scipy.ndimage import gaussian_filter1d
 
-TARGET_GROUPS = ["Alcohol", "Ketone", "Aromatic", "Amine", "Ether"]
-
-# Diagnostic 1H-NMR chemical shift regions (ppm) for each target functional group
-FUNCTIONAL_GROUP_RANGES = [
-    (4.0, 5.5),  # Alcohol (-OH / CH-OH)
-    (2.0, 2.6),  # Ketone (alpha-CH next to C=O)
-    (6.5, 8.5),  # Aromatic (Ar-H)
-    (2.6, 3.3),  # Amine (CH-N / N-H)
-    (3.3, 4.0),  # Ether (R-O-CH)
-]
-
-
-def assign_functional_group_labels(c_shifts):
-    """Assign a 5-element multi-hot binary vector for TARGET_GROUPS from peak shifts."""
-    multi_hot = [0.0] * len(TARGET_GROUPS)
-    for shift in c_shifts:
-        for group_idx, (low_ppm, high_ppm) in enumerate(FUNCTIONAL_GROUP_RANGES):
-            if low_ppm <= shift < high_ppm or (group_idx == 2 and shift == high_ppm):
-                multi_hot[group_idx] = 1.0
-    return multi_hot
+TARGET_GROUPS = ["Alkyl", "Allylic/Carbonyl", "Oxygenated", "Vinylic", "Aromatic", "Acidic"]
 
 
 def preprocess_dataset(data_dir="data", output_file="processed_nmr.pt", sequence_length=4096, ppm_max=12.0):
@@ -40,7 +21,10 @@ def preprocess_dataset(data_dir="data", output_file="processed_nmr.pt", sequence
             print(f"Processed {idx}/{len(filepaths)} files...")
 
         spectrum = np.zeros(sequence_length, dtype=np.float32)
-        c_shifts = []
+
+        # --- DETERMINISTIC SPECTRAL COMPOSITION LABELER ---
+        # Bins: [Alkyl, Allylic/Carbonyl, Oxygenated, Vinylic, Aromatic, Acidic]
+        bin_intensities = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
 
         try:
             tree = ET.parse(filepath)
@@ -66,7 +50,20 @@ def preprocess_dataset(data_dir="data", output_file="processed_nmr.pt", sequence
                         if 0 <= c_shift <= ppm_max:
                             index = int((c_shift / ppm_max) * (sequence_length - 1))
                             spectrum[index] += intensity
-                            c_shifts.append(c_shift)
+
+                        # Accumulate intensity into the physics-based bins
+                        if 0.0 <= c_shift < 1.5:
+                            bin_intensities[0] += intensity
+                        elif 1.5 <= c_shift < 3.0:
+                            bin_intensities[1] += intensity
+                        elif 3.0 <= c_shift < 4.5:
+                            bin_intensities[2] += intensity
+                        elif 4.5 <= c_shift < 6.5:
+                            bin_intensities[3] += intensity
+                        elif 6.5 <= c_shift < 9.0:
+                            bin_intensities[4] += intensity
+                        elif 9.0 <= c_shift <= 12.0:
+                            bin_intensities[5] += intensity
                     except ValueError:
                         continue
         except Exception:
@@ -79,8 +76,19 @@ def preprocess_dataset(data_dir="data", output_file="processed_nmr.pt", sequence
         if std_val > 0:
             spectrum = (spectrum - np.mean(spectrum)) / std_val
 
-        # Assign 5-element multi-hot functional group label
-        label = assign_functional_group_labels(c_shifts)
+        # Scale-invariant relative integral threshold (>= 2% of total spectral signal)
+        total_intensity = sum(bin_intensities)
+        if total_intensity > 0:
+            label_array = [
+                1.0 if (val / total_intensity) >= 0.02 else 0.0
+                for val in bin_intensities
+            ]
+        else:
+            label_array = [0.0] * len(bin_intensities)
+
+        # The new label is a mathematically derived composition vector
+        label = torch.tensor(label_array, dtype=torch.float32)
+        # --------------------------------------------------
 
         all_tensors.append(torch.tensor(spectrum, dtype=torch.float16).unsqueeze(0))
         all_labels.append(label)
@@ -90,7 +98,7 @@ def preprocess_dataset(data_dir="data", output_file="processed_nmr.pt", sequence
         return
 
     stacked_tensors = torch.stack(all_tensors)
-    stacked_labels = torch.tensor(all_labels, dtype=torch.float32)
+    stacked_labels = torch.stack(all_labels)
 
     torch.save(
         {
@@ -100,7 +108,7 @@ def preprocess_dataset(data_dir="data", output_file="processed_nmr.pt", sequence
         },
         output_file,
     )
-    print(f"Saved {len(all_tensors)} records to {output_file} with {len(TARGET_GROUPS)}-class multi-hot labels.")
+    print(f"Saved {len(all_tensors)} records to {output_file} with {len(TARGET_GROUPS)}-class composition labels.")
 
 
 if __name__ == "__main__":

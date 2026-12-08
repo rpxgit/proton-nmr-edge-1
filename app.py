@@ -5,7 +5,7 @@ import streamlit as st
 import torch
 from openvino.runtime import Core
 
-DEFAULT_GROUPS = ["Alcohol", "Ketone", "Aromatic", "Amine", "Ether"]
+DEFAULT_GROUPS = ["Alkyl", "Allylic/Carbonyl", "Oxygenated", "Vinylic", "Aromatic", "Acidic"]
 PPM_MAX = 12.0
 CONFIDENCE_THRESHOLD = 0.5
 
